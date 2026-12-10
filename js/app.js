@@ -75,8 +75,8 @@
     return '<li class="row ' + (o.cls || '') + '">' +
       '<button type="button" class="row-main" role="checkbox" aria-checked="' + o.checked + '" data-act="' + o.act + '" data-id="' + it.id + '">' +
         '<span class="mark">' + o.mark + '</span>' +
-        '<span class="txt"><span class="name">' + esc(it.name) + '</span>' + note + '</span>' +
-        (o.tag ? '<span class="tag">' + esc(o.tag) + '</span>' : '') +
+        '<span class="txt"><span class="name">' + esc(it.name) + '</span>' + note +
+          (o.tag ? '<span class="tag">' + esc(o.tag) + '</span>' : '') + '</span>' +
         (o.chip && it.qty > 1 ? '<span class="qty"><bdi>×' + it.qty + '</bdi></span>' : '') +
       '</button>' +
       (o.stepper ? stepper(it) : '') +
@@ -268,11 +268,6 @@
     render();
     window.scrollTo(0, 0);
   }
-
-  $('#fab').addEventListener('click', function () {
-    var name = q.value.trim();
-    openSheet({ name: name, cat: name ? (searchResults(name)[0] || {}).cat : null });
-  });
 
   $('#finish-btn').addEventListener('click', function () {
     var snap = Store.snapshot(), n = 0;
