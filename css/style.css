@@ -242,7 +242,7 @@ main { max-width: 600px; margin: 0 auto; padding: 18px 16px 0; }
 /* ברשימה: ירוק = בעגלה */
 .is-cart .mark { background: var(--ok); border-color: var(--ok); color: #fff; }
 .is-cart .name { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: var(--ok); font-weight: 300; }
-@media (prefers-color-scheme: dark) { .is-cart .mark { color: #07130D; } .is-need .mark { color: #fff; } }
+@media (prefers-color-scheme: dark) { .is-cart .mark { color: #07130D; } .is-need .mark { color: #fff; } .badge:not(.ok), .count { color: #12132A; } }
 
 .qstep {
   direction: ltr; align-self: center; display: flex; align-items: center; flex: none;
