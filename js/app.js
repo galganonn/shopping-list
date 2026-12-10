@@ -256,7 +256,7 @@
       if (act === 'qty-dec' && it.qty <= 1) {
         var snapQ = Store.snapshot();
         Store.update(id, { state: 'have', qty: 1 }); buzz(); render();
-        toast('"' + it.name + '" הוסר מהרשימה', function () { Store.restore(snapQ); });
+        toast('"' + it.name + '" הוסר מהעגלה', function () { Store.restore(snapQ); });
         return;
       }
       var next = Math.max(1, Math.min(99, it.qty + (act === 'qty-inc' ? 1 : -1)));
@@ -447,7 +447,7 @@
         var snapE = Store.snapshot();
         Store.update(editing.id, { name: name, note: note, cat: cat, state: 'have', qty: 1 });
         sheet.close(); render();
-        toast('"' + name + '" הוסר מהרשימה', function () { Store.restore(snapE); });
+        toast('"' + name + '" הוסר מהעגלה', function () { Store.restore(snapE); });
       } else {
         Store.update(editing.id, { name: name, note: note, cat: cat, qty: qty });
         sheet.close(); render(editing.id);
@@ -470,7 +470,7 @@
     var snap = Store.snapshot(), name = editing.name;
     Store.update(editing.id, { state: 'have', qty: 1 });
     sheet.close(); render();
-    toast('"' + name + '" הוסר מהרשימה', function () { Store.restore(snap); });
+    toast('"' + name + '" הוסר מהעגלה', function () { Store.restore(snap); });
   });
   /* ---------- שיתוף וסנכרון ---------- */
   var Sync = B.Sync, syncSheet = $('#sync-sheet'), syncBody = $('#sync-body'), invite = '', syncErr = '';
