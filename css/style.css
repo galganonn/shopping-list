@@ -1,3 +1,4 @@
+html { touch-action: manipulation; }
 /* הסל — בהשראת Alan: פסטל חם שנמהל ללבנדר, אינדיגו, כרטיסים רכים, ניווט בכמוסה */
 /* Ploni: קובצי הפונט נשמרים בתיקיית fonts/. עד שיוסיפו אותם, הדפדפן משתמש ב-Heebo */
 @font-face { font-family: 'Ploni'; font-weight: 300; font-display: swap; src: local('Ploni Light'), url('../fonts/Ploni-Light.woff2') format('woff2'); }
@@ -122,19 +123,19 @@ main, .dock, .finish { position: relative; z-index: 1; }
 h1 { font: 600 24px/1.1 var(--font); white-space: nowrap; }
 .top-actions { display: flex; align-items: center; gap: 6px; flex: none; }
 .status {
-  margin: 0; padding: 5px 11px; border-radius: 999px; font-size: 13px; white-space: nowrap; flex: none; font-weight: 400;
-  background: var(--chip); border: 1px solid var(--chip-line);
+  margin: 0; padding: 0; font-size: 13px; white-space: nowrap; flex: none; font-weight: 400; color: var(--muted);
 }
 .status b { font-weight: 600; font-size: 17px; color: var(--primary-ink); }
-.round-btn {
-  position: relative; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
-  background: var(--chip); border: 1px solid var(--chip-line);
-}
-.round-btn:active { transform: scale(.94); }
-.dot { position: absolute; top: 8px; inset-inline-start: 8px; width: 11px; height: 11px; border-radius: 50%; background: var(--mark); border: 2px solid var(--card); }
-.dot[data-s="online"] { background: var(--ok); }
-.dot[data-s="connecting"], .dot[data-s="offline"] { background: #E69A2E; }
-.dot[data-s="local"] { display: none; }
+\.warn { width: 32px; height: 32px; display: grid; place-items: center; flex: none; }
+.warn[hidden] { display: none; }
+.warn i { width: 10px; height: 10px; border-radius: 50%; background: #E69A2E; }
+.sync-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 0 6px; margin-top: 6px; color: var(--muted); font-size: 15px; font-weight: 400; border-radius: 14px; }
+.sync-row:active { background: var(--field); }
+.sync-row .ico { width: 20px; height: 20px; flex: none; }
+.sync-row .sync-txt { flex: 1; text-align: start; }
+.sdot { width: 10px; height: 10px; border-radius: 50%; background: var(--line); flex: none; }
+.sdot[data-s="online"] { background: var(--ok); }
+.sdot[data-s="connecting"], .sdot[data-s="offline"] { background: #E69A2E; }
 
 /* חיפוש בזכוכית */
 .search {
@@ -320,10 +321,11 @@ main { max-width: 600px; margin: 0 auto; padding: 18px 16px 0; }
 /* ---------- בוטום שיט ---------- */
 dialog {
   border: 0; padding: 0; background: var(--card); color: var(--ink);
-  width: 100%; max-width: 600px; margin: auto auto 0;
+  position: fixed; inset: auto 0 0 0; width: 100%; max-width: 600px; margin: 0 auto;
   border-radius: 30px 30px 0 0; box-shadow: 0 -16px 48px -18px rgba(0, 0, 0, .4);
 }
-dialog[open] { animation: sheet-in .25s cubic-bezier(.34, 1.3, .64, 1); }
+dialog[open] { animation: sheet-in .38s cubic-bezier(.32, .72, 0, 1); }
+dialog[open]::backdrop { animation: fade-in .3s ease; }
 dialog::backdrop { background: var(--scrim); }
 .sheet-form, #sheet-form, #sync-body { padding: 10px 20px calc(20px + env(safe-area-inset-bottom)); display: grid; gap: 14px; max-height: 92vh; overflow-y: auto; }
 .sheet-handle { width: 44px; height: 6px; border-radius: 3px; background: var(--line); margin: 0 auto 2px; }
@@ -374,7 +376,8 @@ dialog::backdrop { background: var(--scrim); }
   .search { background: rgba(255, 255, 255, .7); }
 }
 
-@keyframes sheet-in { from { transform: translateY(60px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes sheet-in { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes toast-in { from { transform: translateY(14px) scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes pop { 0% { transform: scale(.6); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
@@ -394,5 +397,5 @@ dialog::backdrop { background: var(--scrim); }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 @media (min-width: 700px) {
-  dialog { margin: auto; border-radius: 30px; }
+  dialog { inset: 0; margin: auto; border-radius: 30px; }
 }

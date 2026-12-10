@@ -25,7 +25,7 @@
   var P = {
     cart: '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
     check: '<path d="M20 6 9 17l-5-5"/>',
-    dots: '<circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/>',
+    edit: '<path d="M21.2 5.9 18.1 2.8a1.8 1.8 0 0 0-2.5 0L3.5 14.9 2 22l7.1-1.5L21.2 8.4a1.8 1.8 0 0 0 0-2.5z"/><path d="m14.5 5.9 3.6 3.6"/>',
     chev: '<path d="m6 9 6 6 6-6"/>',
     plus: '<path d="M5 12h14M12 5v14"/>',
     minus: '<path d="M5 12h14"/>',
@@ -64,7 +64,7 @@
   /* ---------- שורות ---------- */
   function stepper(it) {
     return '<div class="qstep" role="group" aria-label="כמות של ' + esc(it.name) + '">' +
-      '<button type="button" data-act="qty-dec" data-id="' + it.id + '" aria-label="פחות"' + (it.qty <= 1 ? ' aria-disabled="true"' : '') + '>' + svg(P.minus) + '</button>' +
+      '<button type="button" data-act="qty-dec" data-id="' + it.id + '" aria-label="פחות"' + '>' + svg(P.minus) + '</button>' +
       '<output aria-live="polite">' + it.qty + '</output>' +
       '<button type="button" data-act="qty-inc" data-id="' + it.id + '" aria-label="יותר">' + svg(P.plus) + '</button>' +
     '</div>';
@@ -80,7 +80,7 @@
         (o.chip && it.qty > 1 ? '<span class="qty"><bdi>×' + it.qty + '</bdi></span>' : '') +
       '</button>' +
       (o.stepper ? stepper(it) : '') +
-      '<button type="button" class="row-more" data-act="edit" data-id="' + it.id + '" aria-label="עריכת ' + esc(it.name) + '">' + svg(P.dots) + '</button>' +
+      '<button type="button" class="row-more" data-act="edit" data-id="' + it.id + '" aria-label="עריכת ' + esc(it.name) + '">' + svg(P.edit) + '</button>' +
     '</li>';
   }
   function rowCatalog(it, tag) {
@@ -130,6 +130,14 @@
     return '<section class="summary"><h2 class="sum-title">' + title + '</h2><p class="sum-sub">' + sub + '</p>' + bar + '</section>';
   }
 
+  var SYNC_LBL = { local: 'לא משותף עדיין', connecting: 'מתחבר…', online: 'מחוברים', offline: 'אין חיבור כרגע' };
+  function syncRow() {
+    var s = Sync.state();
+    return '<button type="button" class="sync-row" data-act="open-sync">' +
+      '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>' +
+      '<span class="sync-txt">שיתוף וסנכרון · <span id="sync-lbl">' + SYNC_LBL[s] + '</span></span><i class="sdot" id="sync-sdot" data-s="' + s + '"></i></button>';
+  }
+
   function catalogView(items) {
     var html = '';
     CATS.forEach(function (c) {
@@ -140,13 +148,13 @@
       html += '<section class="card cat">' +
         '<h2><button type="button" class="cat-head" data-act="head" data-cat="' + c.id + '" aria-expanded="' + open + '">' +
           tile(c.id) + '<span class="cat-name">' + esc(c.name) + '</span>' +
-          (need ? '<span class="badge">' + (need === 1 ? 'חסר' : need + ' חסרים') + '</span>' : '') +
+          (need ? '<span class="badge">' + (need === 1 ? '1 חסר' : need + ' חסרים') + '</span>' : '') +
           svg(P.chev, 'chev') +
         '</button></h2>' +
         (open ? '<ul class="items">' + list.map(function (i) { return rowCatalog(i); }).join('') + '</ul>' : '') +
       '</section>';
     });
-    return html;
+    return html + syncRow();
   }
 
   function searchView() {
@@ -157,7 +165,7 @@
       html += '<button type="button" class="add-new" data-act="new">' + svg(P.plus) +
         '<span>הוספת <em>' + esc(ui.q.trim()) + '</em> כמוצר חדש</span></button>';
     }
-    if (!res.length) return html + '<div class="empty slim"><p>לא נמצא בקטלוג. אפשר להוסיף אותו עכשיו.</p></div>';
+    if (!res.length) return html + '<div class="empty slim"><p>לא נמצא ברשימת המוצרים. אפשר להוסיף אותו עכשיו.</p></div>';
     var shown = res.slice(0, 40);
     html += '<section class="card"><ul class="items">' + shown.map(function (it) { return rowCatalog(it, catName(it.cat)); }).join('') + '</ul></section>';
     if (res.length > shown.length) html += '<p class="hint">מוצגות ' + shown.length + ' תוצאות ראשונות. דייקו את החיפוש.</p>';
@@ -245,9 +253,17 @@
       buzz(); render(id, 'cart');
     } else if (act === 'qty-inc' || act === 'qty-dec') {
       it = Store.find(id); if (!it) return;
+      if (act === 'qty-dec' && it.qty <= 1) {
+        var snapQ = Store.snapshot();
+        Store.update(id, { state: 'have', qty: 1 }); buzz(); render();
+        toast('"' + it.name + '" הוסר מהרשימה', function () { Store.restore(snapQ); });
+        return;
+      }
       var next = Math.max(1, Math.min(99, it.qty + (act === 'qty-inc' ? 1 : -1)));
       if (next !== it.qty) { Store.update(id, { qty: next }); buzz(); }
       render(id, act);
+    } else if (act === 'open-sync') {
+      openSync();
     } else if (act === 'edit') {
       openSheet(Store.find(id));
     } else if (act === 'new') {
@@ -394,23 +410,23 @@
   }
 
   /* ---------- בוטום שיט: מוצר חדש / עריכה ---------- */
-  var sheet = $('#sheet'), form = $('#sheet-form'), editing = null, qty = 1;
+  var sheet = $('#sheet'), form = $('#sheet-form'), editing = null, qty = 1, canZero = false;
   var sel = $('#f-cat');
   sel.innerHTML = CATS.map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; }).join('');
 
-  function setQty(n) { qty = Math.max(1, Math.min(99, n)); $('#qty-out').textContent = qty; }
+  function setQty(n) { qty = Math.max(canZero ? 0 : 1, Math.min(99, n)); $('#qty-out').textContent = qty; }
   $('#qty-minus').addEventListener('click', function () { setQty(qty - 1); });
   $('#qty-plus').addEventListener('click', function () { setQty(qty + 1); });
 
   function openSheet(it) {
     editing = it && it.id ? it : null;
+    canZero = !!(editing && editing.state !== 'have');
     $('#sheet-title').textContent = editing ? 'עריכת מוצר' : 'מוצר חדש';
     $('#f-name').value = it.name || '';
     $('#f-note').value = it.note || '';
     sel.value = it.cat || lsGet('basket.lastCat') || 'misc';
     setQty(it.qty || 1);
     $('#sheet-save').textContent = editing ? 'שמירה' : 'הוספה לרשימה';
-    $('#sheet-delete').hidden = !editing;
     $('#sheet-unlist').hidden = !(editing && editing.state !== 'have');
     document.body.classList.add('sheet-open');
     sheet.showModal();
@@ -427,13 +443,20 @@
     var cat = sel.value;
     lsSet('basket.lastCat', cat);
     if (editing) {
-      Store.update(editing.id, { name: name, note: note, cat: cat, qty: qty });
-      sheet.close(); render(editing.id);
+      if (qty === 0) {
+        var snapE = Store.snapshot();
+        Store.update(editing.id, { name: name, note: note, cat: cat, state: 'have', qty: 1 });
+        sheet.close(); render();
+        toast('"' + name + '" הוסר מהרשימה', function () { Store.restore(snapE); });
+      } else {
+        Store.update(editing.id, { name: name, note: note, cat: cat, qty: qty });
+        sheet.close(); render(editing.id);
+      }
     } else {
       var dup = Store.items().filter(function (i) { return norm(i.name) === norm(name); })[0];
       if (dup) {
         Store.update(dup.id, { state: dup.state === 'have' ? 'need' : dup.state, qty: qty });
-        toast('"' + dup.name + '" כבר בקטלוג, סימנתי כחסר');
+        toast('"' + dup.name + '" כבר ברשימת המוצרים, סימנתי כחסר');
       } else {
         Store.add({ name: name, note: note, cat: cat, qty: qty, state: 'need' });
         toast('"' + name + '" נוסף ל' + catName(cat));
@@ -449,14 +472,6 @@
     sheet.close(); render();
     toast('"' + name + '" הוסר מהרשימה', function () { Store.restore(snap); });
   });
-  $('#sheet-delete').addEventListener('click', function () {
-    if (!editing) return;
-    var snap = Store.snapshot(), name = editing.name;
-    Store.remove(editing.id);
-    sheet.close(); render();
-    toast('"' + name + '" נמחק מהקטלוג', function () { Store.restore(snap); });
-  });
-
   /* ---------- שיתוף וסנכרון ---------- */
   var Sync = B.Sync, syncSheet = $('#sync-sheet'), syncBody = $('#sync-body'), invite = '', syncErr = '';
   var STATE_TXT = {
@@ -506,7 +521,7 @@
   function closeSync() { invite = ''; syncSheet.close(); }
   syncSheet.addEventListener('close', function () { document.body.classList.remove('sheet-open'); });
   syncSheet.addEventListener('click', function (e) { if (e.target === syncSheet) closeSync(); });
-  $('#sync-btn').addEventListener('click', openSync);
+  $('#sync-warn').addEventListener('click', openSync);
 
   function doJoin(raw) {
     syncErr = '';
@@ -531,11 +546,16 @@
     else if (d === 'leave') { Sync.leave(); renderSync(); toast('התנתקתם. העותק במכשיר נשמר'); }
   });
   Sync.onState(function (s) {
-    $('#sync-dot').dataset.s = s;
+    syncIndicators(s);
     if (syncSheet.open && Sync.code()) { var el = $('.sync-state', syncBody); if (el) { el.dataset.s = s; el.querySelector('span').textContent = STATE_TXT[s]; } }
   });
   Store.onRemote(function () { render(); });
-  $('#sync-dot').dataset.s = Sync.state();
+  function syncIndicators(s) {
+    $('#sync-warn').hidden = s !== 'offline';
+    var d = $('#sync-sdot'); if (d) d.dataset.s = s;
+    var l = $('#sync-lbl'); if (l) l.textContent = SYNC_LBL[s];
+  }
+  syncIndicators(Sync.state());
 
   /* קישור הזמנה: #h=קוד */
   var hm = location.hash.match(/[#&]h=([A-Za-z0-9_-]+)/);
