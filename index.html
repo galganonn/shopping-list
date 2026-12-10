@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>הסל של השושים</title>
+<meta name="theme-color" content="#FFE3CC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#3B2A4C" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="הסל של השושים">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=17">
+</head>
+<body>
+
+<header class="top" id="top">
+  <div class="top-in">
+    <div class="top-row">
+      <h1>הסל של השושים</h1>
+      <div class="top-actions">
+        <p class="status" id="status" aria-live="polite"></p>
+        <button type="button" class="round-btn" id="sync-btn" aria-label="שיתוף וסנכרון">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          <i class="dot" id="sync-dot" data-s="local"></i>
+        </button>
+      </div>
+    </div>
+
+    <form class="search" id="search-form" role="search" autocomplete="off">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="q" type="search" inputmode="search" enterkeyhint="done" placeholder="חפשו או הוסיפו מוצר" aria-label="חיפוש והוספת מוצר">
+      <button type="button" class="icon-btn" id="clear" aria-label="ניקוי חיפוש" hidden>
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+      <button type="button" class="icon-btn mic" id="mic" aria-label="הוספה בקול" hidden>
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg>
+      </button>
+    </form>
+  </div>
+</header>
+
+<main id="main"></main>
+
+<div class="finish" id="finish" hidden>
+  <button type="button" class="primary" id="finish-btn">סיימתי קנייה</button>
+</div>
+
+<div class="dock">
+<nav class="tabs" aria-label="תצוגה">
+  <button type="button" data-mode="catalog">
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2 2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/></svg>
+    <span>כל המוצרים</span>
+  </button>
+  <button type="button" data-mode="list" aria-current="page">
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+    <span>עגלת קניות</span><b class="count" id="count-list" hidden></b>
+  </button>
+</nav>
+<button type="button" class="fab" id="fab" aria-label="הוספת מוצר חדש"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+</div>
+
+<dialog id="sync-sheet" aria-labelledby="sync-title">
+  <div id="sync-body"></div>
+</dialog>
+
+<dialog id="sheet" aria-labelledby="sheet-title">
+  <form id="sheet-form" method="dialog" autocomplete="off">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <h2 id="sheet-title"></h2>
+    <label class="field">
+      <span>שם המוצר</span>
+      <input id="f-name" name="name" required maxlength="60">
+    </label>
+    <label class="field">
+      <span>הערה (לא חובה)</span>
+      <input id="f-note" name="note" maxlength="80" placeholder="למשל: אם יקר, המותג הכחול">
+    </label>
+    <label class="field">
+      <span>קטגוריה</span>
+      <select id="f-cat" name="cat"></select>
+    </label>
+    <div class="field">
+      <span id="qty-label">כמות</span>
+      <div class="stepper" role="group" aria-labelledby="qty-label">
+        <button type="button" id="qty-minus" aria-label="פחות"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+        <output id="qty-out" aria-live="polite">1</output>
+        <button type="button" id="qty-plus" aria-label="יותר"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+      </div>
+    </div>
+    <div class="sheet-actions">
+      <button type="submit" class="primary" id="sheet-save"></button>
+      <button type="button" class="ghost" id="sheet-unlist" hidden>הסרה מהרשימה (יש בבית)</button>
+      <button type="button" class="ghost danger" id="sheet-delete" hidden>
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        מחיקה מהקטלוג
+      </button>
+      <button type="button" class="ghost" id="sheet-cancel">ביטול</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden>
+  <span id="toast-msg"></span>
+  <button type="button" id="toast-undo">ביטול</button>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/config.js"></script>
+<script src="js/store.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
