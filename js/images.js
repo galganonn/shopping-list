@@ -381,3 +381,23 @@ Object.assign(Basket.VIMG, {
 "חוט דנטלי גלשוש": "img/v/v281.webp",
 "ליסטרין": "img/v/v282.webp"
 });
+
+Object.assign(Basket.VIMG, {
+"מנגולד": "img/v/v300.webp",
+"צנונית": "img/v/v301.webp",
+"פירות יער": "img/v/v302.webp",
+"פיתות": "img/v/v303.webp",
+"טורטיות": "img/v/v304.webp",
+"פטה שמנה": "img/v/v305.webp",
+"שניצל": "img/v/v306.webp",
+"פרגית": "img/v/v307.webp",
+"חוואייג׳ למרק": "img/v/v309.webp",
+"במבה נוגט": "img/v/v310.webp",
+"חלווה": "img/v/v311.webp",
+"שוקולד מריר עילית": "img/v/v312.webp",
+"יין אדום ולבן": "img/v/v313.webp",
+"קליה מסיר כתמים": "img/v/v314.webp",
+"שפריצר אקונומיקה": "img/v/v315.webp",
+"כפפות": "img/v/v316.webp",
+"שמנז": "img/v/v400.webp"
+});
