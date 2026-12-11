@@ -401,3 +401,7 @@ Object.assign(Basket.VIMG, {
 "כפפות": "img/v/v316.webp",
 "שמנז": "img/v/v400.webp"
 });
+
+if (Basket.VIMG['שמנז']) Basket.VIMG['שמן זית'] = Basket.VIMG['שמנז'];
+
+Basket.VIMG['קינואה צבעונית'] = 'img/v/v401.webp';

@@ -756,7 +756,12 @@
     syncIndicators(s);
     if (syncSheet.open && Sync.code()) { var el = $('.sync-state', syncBody); if (el) { el.dataset.s = s; el.querySelector('span').textContent = STATE_TXT[s]; } }
   });
-  Store.onRemote(function () { render(); });
+  /* תיקון חד-פעמי: "שמנז" הוא שמן זית, ושייך לשימורים ורטבים (ההתאמה היא לפי שם, ובטוחה לחזרה) */
+  function migrate() {
+    var it = Store.items().filter(function (i) { return i.name === 'שמנז'; })[0];
+    if (it) Store.update(it.id, { name: 'שמן זית', cat: 'canned' });
+  }
+  Store.onRemote(function () { migrate(); render(); });
   function syncIndicators(s) {
     $('#sync-warn').hidden = s !== 'offline';
     var d = $('#sync-sdot'); if (d) d.dataset.s = s;
@@ -777,6 +782,7 @@
   }, true);
   window.addEventListener('resize', pinSearch);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(pinSearch);
+  migrate();
   render();
   if (Sync.code()) Sync.start();
 
