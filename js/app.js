@@ -170,7 +170,7 @@
     var html = '<div class="chips" role="group" aria-label="קטגוריות">' + cats.map(function (c) {
       var n = items.filter(function (i) { return i.cat === c.id && i.state !== 'have'; }).length;
       return '<button type="button" class="chip" data-act="chip" data-cat="' + c.id + '" aria-pressed="' + (c.id === cur.id) + '">' +
-        esc(c.name) + (n ? '<span class="badge">' + n + '</span>' : '') + '</button>';
+        svg(B.ICONS[c.id] || B.ICONS.misc) + esc(c.name) + (n ? '<span class="badge">' + n + '</span>' : '') + '</button>';
     }).join('') + '</div>';
     var list = items.filter(function (i) { return i.cat === cur.id; });
     html += '<section class="card"><ul class="items">' + list.map(function (i) { return rowCatalog(i); }).join('') + '</ul></section>';
@@ -435,13 +435,61 @@
 
   /* ---------- בוטום שיט: מוצר חדש / עריכה ---------- */
   var sheet = $('#sheet'), form = $('#sheet-form'), editing = null, qty = 1, canZero = false;
-  var sel = $('#f-cat');
+  var sel = $('#f-cat'), catTouched = false;
   sel.innerHTML = CATS.map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; }).join('');
+
+
+  /* ניחוש קטגוריה לשם מוצר חדש: התאמה למוצר קיים, ואז מילות מפתח */
+  var CAT_WORDS = {
+    veg: ['ירק', 'עלים', 'עלי ', 'מנגולד', 'כרישה', 'סלרי', 'כוסברה', 'פטרוזיליה', 'נענע', 'בזיליקום', 'שמיר', 'חסה', 'עגבני', 'מלפפון', 'גזר', 'בצל', 'שום', 'פלפל', 'כרוב', 'חציל', 'קישוא', 'דלעת', 'תרד', 'סלק', 'ברוקולי', 'כרובית', 'פטרית', 'פטריות', 'שומר', 'צנון', 'תירס', 'בטטה', 'עשבי'],
+    fruit: ['תפוח', 'תפוז', 'בננ', 'ענב', 'אגס', 'אפרסק', 'שזיף', 'תות', 'אבטיח', 'מלון', 'לימון', 'אשכולית', 'קלמנטינ', 'מנגו', 'אבוקדו', 'רימון', 'תאנ', 'פירות'],
+    bakery: ['לחם', 'פית', 'לחמני', 'חלה', 'בגט', 'טורטי', 'באגט', 'לחמניות', 'מאפה', 'בורקס'],
+    dairy: ['חלב', 'ביצ', 'יוגורט', 'שמנת', 'חמאה', 'קפיר', 'לבן', 'משקה סויה', 'מעדן'],
+    cheese: ['גבינ', 'קוטג', 'מוצרלה', 'פטה', 'צהובה', 'בולגרית', 'ריקוטה', 'פרמזן', 'לאבנה'],
+    meat: ['עוף', 'בשר', 'חזה', 'שניצל', 'נקניק', 'פרגית', 'דג', 'סלמון', 'טונה טרי', 'קציצ', 'כנפיים', 'כבד', 'סטייק', 'המבורגר', 'נקניקיות', 'טחון'],
+    frozen: ['קפוא', 'גלידה', 'מוקפא'],
+    canned: ['שימור', 'רוטב', 'טונה', 'קטשופ', 'מיונז', 'חרדל', 'חומוס', 'טחינה', 'זיתים', 'מלפפונים חמוצים', 'רסק', 'עגבניות מרוסקות', 'תירס משומר'],
+    dry: ['אורז', 'פסטה', 'ספגטי', 'עדשים', 'קטניות', 'קוסקוס', 'בורגול', 'שעועית', 'גרגירי חומוס', 'אטריות', 'קינואה'],
+    baking: ['קמח', 'סוכר', 'שמרים', 'אבקת אפייה', 'וניל', 'קקאו', 'שוקולד צ', 'סודה לשתייה'],
+    spices: ['תבלין', 'פפריקה', 'כורכום', 'כמון', 'קינמון', 'מלח', 'פלפל שחור', 'אורגנו', 'זעתר', 'בהרט'],
+    nuts: ['אגוז', 'שקד', 'פיסטוק', 'קשיו', 'בוטנ', 'פירות יבשים', 'צימוקים', 'תמר', 'חמוציות', 'גרעינ'],
+    snacks: ['חטיף', 'שוקולד', 'ממתק', 'עוגי', 'ביסלי', 'במבה', 'צ\'יפס', 'וופל', 'סוכריות', 'קרקר', 'פופקורן', 'עוגה'],
+    drinks: ['קפה', 'תה', 'מיץ', 'קולה', 'סודה', 'מים', 'בירה', 'יין', 'משקה', 'נס'],
+    clean: ['סבון כלים', 'אקונומיקה', 'נייר', 'מגבונ', 'שקיות', 'אבקת כביסה', 'מרכך', 'ניקוי', 'ספוג', 'מטליות', 'מגבת', 'כביסה', 'כלים'],
+    care: ['שמפו', 'מרכך שיער', 'משחת שיניים', 'דאודורנט', 'קרם', 'תחבושת', 'טמפון', 'סבון', 'ויטמין', 'מברשת', 'כדורים', 'פלסטר', 'חיתול']
+  };
+  function wstem(w) { w = w.replace(/[^א-ת0-9]/g, ''); return w.length > 4 && /(ים|ות)$/.test(w) ? w.slice(0, -2) : (w.length > 3 && /[הי]$/.test(w) ? w.slice(0, -1) : w); }
+  function guessCat(name) {
+    name = (name || '').trim();
+    if (name.length < 2) return null;
+    var items = Store.all ? Store.all() : Store.items(), nm = name.replace(/\s+/g, ' ');
+    var i, ex = items.filter(function (x) { return x.name === nm; })[0];
+    if (ex) return ex.cat;
+    if (/^גבינ/.test(nm)) return 'cheese';
+    var toks = nm.split(' ').map(wstem).filter(function (t) { return t.length >= 2; });
+    if (!toks.length) return null;
+    /* התאמה למוצר קיים: מילה ראשונה זהה, או כל מילות הקלט בשם */
+    var best = null, bestScore = 0;
+    items.forEach(function (x) {
+      var words = x.name.split(' ').map(wstem), sc = 0;
+      toks.forEach(function (t, k) { if (words.some(function (w) { return w === t || (Math.min(w.length, t.length) >= 5 && (w.indexOf(t) === 0 || t.indexOf(w) === 0)); })) sc += k === 0 ? 2 : 1; });
+      if (sc > bestScore) { bestScore = sc; best = x; }
+    });
+    if (best && bestScore >= 2) return best.cat;
+    for (var c in CAT_WORDS) { if (CAT_WORDS[c].some(function (k) { return nm.indexOf(k) !== -1; })) return c; }
+    return best ? best.cat : null;
+  }
 
   function curStep() { return stepOf($('#f-unit').value); }
   function setQty(n) { qty = Math.max(canZero ? 0 : curStep(), Math.min(99, n)); $('#qty-out').textContent = fmtQty(qty); }
   $('#qty-minus').addEventListener('click', function () { setQty(qty - curStep()); });
   $('#qty-plus').addEventListener('click', function () { setQty(qty + curStep()); });
+  sel.addEventListener('change', function () { catTouched = true; });
+  $('#f-name').addEventListener('input', function () {
+    if (editing || catTouched) return;
+    var g = guessCat(this.value); if (g) { sel.value = g; if (!$('#f-unit').dataset.touched) $('#f-unit').value = B.UNIT_NAME[this.value.trim()] || B.UNIT_CAT[g] || "יח'"; }
+  });
+  $('#f-unit').addEventListener('change', function () { this.dataset.touched = '1'; });
   $('#f-unit').addEventListener('change', function () { setQty(qty); });
 
   function openSheet(it) {
@@ -450,13 +498,16 @@
     $('#sheet-title').textContent = editing ? 'עריכת מוצר' : 'מוצר חדש';
     $('#f-name').value = it.name || '';
     $('#f-note').value = it.note || '';
-    sel.value = it.cat || lsGet('basket.lastCat') || 'misc';
+    catTouched = !!(it.id || it.cat);
+    sel.value = it.cat || guessCat(it.name) || lsGet('basket.lastCat') || 'misc';
     var pr = $('#f-price'); pr.value = (it.id && it.price !== undefined && it.price !== null && it.price !== '') ? it.price : '';
     var dp = B.PRICE[it.name]; pr.placeholder = dp !== undefined ? 'משוער ' + dp : 'לא ידוע';
+    delete $('#f-unit').dataset.touched;
     $('#f-unit').value = it.id ? unitOf(it) : (B.UNIT_NAME[it.name] || B.UNIT_CAT[sel.value] || "יח'");
     setQty(it.qty || 1);
     $('#sheet-save').textContent = editing ? 'שמירה' : 'הוספה לרשימה';
     $('#sheet-unlist').hidden = !(editing && editing.state !== 'have');
+    $('#sheet-delete').hidden = !editing;
     document.body.classList.add('sheet-open');
     sheet.showModal();
     if (!editing) setTimeout(function () { sel.focus(); }, 60);
@@ -500,6 +551,13 @@
     Store.update(editing.id, { state: 'have', qty: 1 });
     sheet.close(); render();
     toast('"' + name + '" הוסר מהעגלה', function () { Store.restore(snap); });
+  });
+  $('#sheet-delete').addEventListener('click', function () {
+    if (!editing) return;
+    var snap = Store.snapshot(), name = editing.name;
+    Store.remove(editing.id);
+    sheet.close(); render();
+    toast('"' + name + '" נמחק מהרשימה', function () { Store.restore(snap); });
   });
   /* ---------- שיתוף וסנכרון ---------- */
   var Sync = B.Sync, syncSheet = $('#sync-sheet'), syncBody = $('#sync-body'), invite = '', syncErr = '';

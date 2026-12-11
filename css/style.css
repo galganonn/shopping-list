@@ -488,3 +488,5 @@ body::before { display: none; }
 .price { font-size: 14px; font-weight: 500; color: var(--muted); flex: none; }
 .sum-money { margin: 8px 0 0; font-size: 15px; color: var(--muted); }
 .sum-money b { color: var(--ink); font-weight: 600; font-size: 17px; }
+
+.chip > .ico { width: 18px; height: 18px; flex: none; }
