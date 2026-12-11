@@ -72,7 +72,7 @@
     var res = Store.items().filter(function (it) { return matches(it, nq); });
     res.sort(function (a, b) {
       var as = norm(a.name).indexOf(nq) === 0 ? 0 : 1, bs = norm(b.name).indexOf(nq) === 0 ? 0 : 1;
-      return as - bs;
+      return (as - bs) || byName(a, b);
     });
     return res;
   }
@@ -151,7 +151,7 @@
     CATS.forEach(function (c) {
       var list = todo.filter(function (i) { return i.cat === c.id; });
       if (!list.length) return;
-      list.sort(function (a, b) { return (a.state === 'cart') - (b.state === 'cart'); });
+      list.sort(function (a, b) { return ((a.state === 'cart') - (b.state === 'cart')) || byName(a, b); });
       var left = list.filter(function (i) { return i.state === 'need'; }).length;
       html += '<section class="card cat">' +
         '<div class="cat-top">' + tile(c.id) + '<h2 class="cat-name">' + esc(c.name) + '</h2>' +
@@ -188,6 +188,9 @@
       '<span class="sync-txt">שיתוף וסנכרון · <span id="sync-lbl">' + SYNC_LBL[s] + '</span></span><i class="sdot" id="sync-sdot" data-s="' + s + '"></i></button>';
   }
 
+  /* סדר א׳-ב׳ בתוך כל קטגוריה */
+  function byName(a, b) { return a.name.localeCompare(b.name, 'he'); }
+
   function catalogView(items) {
     var cats = CATS.filter(function (c) { return items.some(function (i) { return i.cat === c.id; }); });
     if (!cats.length) return syncRow();
@@ -198,7 +201,7 @@
       return '<button type="button" class="chip" data-act="chip" data-cat="' + c.id + '" aria-pressed="' + (c.id === cur.id) + '">' +
         svg(B.ICONS[c.id] || B.ICONS.misc) + esc(c.name) + (n ? '<span class="badge">' + n + '</span>' : '') + '</button>';
     }).join('') + '</div>';
-    var list = items.filter(function (i) { return i.cat === cur.id; });
+    var list = items.filter(function (i) { return i.cat === cur.id; }).sort(byName);
     html += '<section class="card"><ul class="items">' + list.map(function (i) { return rowCatalog(i); }).join('') + '</ul></section>';
     return html + syncRow();
   }
