@@ -475,3 +475,8 @@ Object.assign(Basket.VIMG, {
 });
 
 Object.assign(Basket.VIMG, {'פצפוצי אורז': 'img/v/v620.jpg', 'אנרגי כזה': 'img/v/v621.jpg'});
+
+Object.assign(Basket.VIMG, {'קונדומים': 'img/v/v630.jpg', 'סבון פנים': 'img/v/v631.jpg'});
+Basket.VIMG['שמפו גלשוש'] = 'img/v/v640.jpg';
+Object.assign(Basket.VIMG, {'חרדל': 'img/v/v650.webp', 'אבקת אפייה': 'img/v/v651.jpg', 'צ׳יה ופשתן טחונים': 'img/v/v652.jpg', 'זירו': 'img/v/v653.jpg', 'טיליה': 'img/v/v654.jpg', 'סרפד': 'img/v/v655.jpg'});
+Object.assign(Basket.VIMG, {'מגבונים': 'img/v/v660.jpg', 'מלבין כביסה': 'img/v/v661.jpg', 'מסיר אבנית k200': 'img/v/v662.jpg', 'נוזל אסלות': 'img/v/v663.jpg'});
