@@ -45,7 +45,7 @@
   function stepOf(unit) { return unit === 'ק"ג' ? 0.5 : 1; }
   function fmtQty(n) { var w = Math.floor(n); return n - w ? (w ? w + '½' : '½') : String(w); }
   function pic(it) {
-    var u = IMG[it.name];
+    var u = (B.VIMG && B.VIMG[it.name]) || IMG[it.name];
     return '<span class="pic">' + svg(B.ICONS[it.cat] || B.ICONS.misc) +
       (u ? '<img src="' + u + '" alt="" loading="lazy" decoding="async">' : '') + '</span>';
   }
