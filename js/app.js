@@ -439,7 +439,7 @@
     if (!text) return;
     var parts = parseText(text);
     var recognized = parts.filter(function (p) { return p.item; }).length;
-    if (/[,،\n]/.test(text) || recognized > 1 || parts.some(function (p) { return p.qty; })) { addFromText(text); q.blur(); return; }
+    if (/[,،\n]/.test(text) || recognized > 1 || parts.some(function (p) { return p.qty; })) { openReview(text, false); q.blur(); return; }
     var res = searchResults(text);
     var exact = res.filter(function (r) { return norm(r.name) === norm(text); })[0];
     if (exact) {
@@ -538,19 +538,118 @@
   var mic = $('#mic'), rec = null;
   if (SR && !standaloneIOS) {
     mic.hidden = false;
-    mic.addEventListener('click', function () {
-      if (rec) { rec.stop(); return; }
-      rec = new SR();
-      rec.lang = 'he-IL'; rec.interimResults = false; rec.maxAlternatives = 1; rec.continuous = false;
-      rec.onstart = function () { mic.setAttribute('aria-pressed', 'true'); toast('מקשיבים… אפשר להגיד כמה מוצרים ברצף'); };
-      rec.onend = function () { mic.setAttribute('aria-pressed', 'false'); rec = null; };
-      rec.onerror = function (e) {
-        toast(e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'צריך לאשר גישה למיקרופון' : 'לא שמעתי, נסו שוב');
-      };
-      rec.onresult = function (e) { addFromText(e.results[0][0].transcript); };
-      try { rec.start(); } catch (err) { rec = null; }
-    });
+    mic.addEventListener('click', listen);
   }
+  function listen() {
+    if (!SR) return;
+    if (rec) { rec.stop(); return; }
+    rec = new SR();
+    rec.lang = 'he-IL'; rec.interimResults = false; rec.maxAlternatives = 1; rec.continuous = false;
+    rec.onstart = function () { mic.setAttribute('aria-pressed', 'true'); toast('מקשיבים… אפשר להגיד כמה מוצרים ברצף'); };
+    rec.onend = function () { mic.setAttribute('aria-pressed', 'false'); rec = null; };
+    rec.onerror = function (e) {
+      toast(e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'צריך לאשר גישה למיקרופון' : 'לא שמעתי, נסו שוב');
+    };
+    rec.onresult = function (e) { hideToast(); openReview(e.results[0][0].transcript, true); };
+    try { rec.start(); } catch (err) { rec = null; }
+  }
+
+  /* ---------- סיכום לפני הוספה: מה שמענו, מה כבר בפנים, מה חדש ---------- */
+  var review = $('#review'), rvBody = $('#review-body'), rv = null;
+  function catName(id) { var c = CATS.filter(function (x) { return x.id === id; })[0]; return c ? c.name : ''; }
+  function openReview(text, heard) {
+    var seen = {}, plan = [];
+    parseText(text).forEach(function (p) {
+      if (p.item) {
+        if (seen[p.item.id]) return; seen[p.item.id] = 1;
+        if (p.item.state === 'have') plan.push({ k: 'add', item: p.item, qty: p.qty || 1, on: true });
+        else plan.push({ k: 'in', item: p.item, qty: p.qty || p.item.qty });
+      } else if (p.name) plan.push({ k: 'unk', name: p.name });
+    });
+    if (!plan.some(function (x) { return x.k !== 'unk'; })) { toast('לא זיהיתי מוצרים מהקטלוג, נסו שוב'); return; }
+    rv = { text: text, heard: heard, plan: plan };
+    renderReview();
+    document.body.classList.add('sheet-open');
+    if (!review.open) review.showModal();
+  }
+  function qtyLabel(x) { var u = unitOf(x.item); return fmtQty(x.qty) + (u && u !== "יח'" ? ' ' + u : ''); }
+  function stepper(i, x) {
+    return '<div class="rv-step" role="group" aria-label="כמות ' + esc(x.item.name) + '">' +
+      '<button type="button" data-step="-1" data-i="' + i + '" aria-label="פחות"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>' +
+      '<output id="rv-q' + i + '">' + esc(qtyLabel(x)) + '</output>' +
+      '<button type="button" data-step="1" data-i="' + i + '" aria-label="יותר"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button></div>';
+  }
+  function renderReview() {
+    var P = rv.plan;
+    var nAdd = P.filter(function (x) { return x.k === 'add'; }).length, nIn = P.filter(function (x) { return x.k === 'in'; }).length;
+    var unk = P.filter(function (x) { return x.k === 'unk'; }).map(function (x) { return x.name; });
+    var bits = [];
+    if (nAdd) bits.push(nAdd + ' יתווספו לעגלה');
+    if (nIn) bits.push(nIn + ' כבר בעגלה');
+    var total = nAdd + nIn;
+    var head = 'שמעתי ' + (total === 1 ? 'מוצר אחד' : total + ' מוצרים') + ': ' + bits.join(', ');
+    var h = '<div class="sheet-handle" aria-hidden="true"></div><h2 id="review-title">' + esc(head) + '</h2>';
+    if (rv.heard) h += '<p class="rv-heard">שמעתי: ״' + esc(rv.text) + '״ <button type="button" class="rv-again" data-rv="again">להקליט שוב</button></p>';
+    var adds = '', ins = '';
+    P.forEach(function (x, i) {
+      if (x.k === 'add') {
+        adds += '<li class="rv-row"><div class="rv-top"><label class="rv-check"><input type="checkbox" data-i="' + i + '"' + (x.on ? ' checked' : '') + '><span class="rv-name">' + esc(x.item.name) + '</span></label>' + stepper(i, x) + '</div><span class="rv-sub">' + esc(catName(x.item.cat)) + '</span></li>';
+      } else if (x.k === 'in') {
+        ins += '<li class="rv-row"><div class="rv-top"><span class="rv-name">' + esc(x.item.name) + '</span>' + stepper(i, x) + '</div><span class="rv-sub">' + esc(catName(x.item.cat)) + ' · בעגלה עכשיו: ' + esc(fmtQty(x.item.qty)) + '</span></li>';
+      }
+    });
+    if (adds) h += '<h3 class="rv-h">יתווספו לעגלה</h3><ul class="rv-list">' + adds + '</ul>';
+    if (ins) h += '<h3 class="rv-h">כבר בעגלה, אפשר לעדכן כמות</h3><ul class="rv-list">' + ins + '</ul>';
+    if (!nAdd) h += '<p class="rv-none">הכול כבר בעגלה, אין צורך להוסיף.</p>';
+    if (unk.length) h += '<p class="rv-unk">לא זיהיתי בקטלוג: ' + esc(unk.join(', ')) + '</p>';
+    h += '<div class="sheet-actions"><button type="button" class="primary" data-rv="ok"></button><button type="button" class="ghost" data-rv="close" id="rv-cancel">ביטול</button></div>';
+    rvBody.innerHTML = h;
+    rvSync();
+  }
+  function rvChanges() {
+    var a = rv.plan.filter(function (x) { return x.k === 'add' && x.on; }).length;
+    var u = rv.plan.filter(function (x) { return x.k === 'in' && x.qty !== x.item.qty; }).length;
+    return { a: a, u: u };
+  }
+  function rvSync() {
+    var c = rvChanges(), ok = review.querySelector('[data-rv="ok"]'), cancel = $('#rv-cancel');
+    if (!ok) return;
+    ok.textContent = c.a && c.u ? 'הוספה ועדכון כמות' : c.a ? (c.a === 1 ? 'הוספת מוצר אחד' : 'הוספת ' + c.a + ' מוצרים') : c.u ? 'עדכון כמות' : 'סגירה';
+    cancel.hidden = !(c.a || c.u);
+  }
+  review.addEventListener('change', function (e) {
+    var i = e.target.dataset.i;
+    if (i !== undefined) { rv.plan[i].on = e.target.checked; rvSync(); }
+  });
+  review.addEventListener('click', function (e) {
+    if (e.target === review) { review.close(); return; }
+    var b = e.target.closest('[data-rv],[data-step]'); if (!b) return;
+    if (b.dataset.step !== undefined) {
+      var x = rv.plan[b.dataset.i], st = stepOf(unitOf(x.item));
+      x.qty = Math.max(st, Math.min(99, x.qty + Number(b.dataset.step) * st)); buzz();
+      $('#rv-q' + b.dataset.i).textContent = qtyLabel(x); rvSync(); return;
+    }
+    var act = b.dataset.rv;
+    if (act === 'close') { review.close(); clearSearch(true); render(); }
+    else if (act === 'again') { review.close(); listen(); }
+    else if (act === 'ok') {
+      var c = rvChanges();
+      if (!c.a && !c.u) { review.close(); clearSearch(true); render(); return; }
+      var snap = Store.snapshot(), fresh = [];
+      Store.batch(function () {
+        rv.plan.forEach(function (x) {
+          if (x.k === 'add' && x.on) { x.item.state = 'need'; x.item.qty = x.qty; fresh.push(x.item.id); }
+          else if (x.k === 'in' && x.qty !== x.item.qty) x.item.qty = x.qty;
+        });
+      });
+      review.close(); clearSearch(true); ui.fresh = fresh; render();
+      var msg = [];
+      if (c.a) msg.push(c.a === 1 ? 'מוצר אחד נוסף לעגלה' : c.a + ' נוספו לעגלה');
+      if (c.u) msg.push(c.u === 1 ? 'כמות אחת עודכנה' : c.u + ' כמויות עודכנו');
+      toast(msg.join(' · '), function () { Store.restore(snap); });
+    }
+  });
+  review.addEventListener('close', function () { document.body.classList.remove('sheet-open'); });
 
   /* ---------- בוטום שיט: מוצר חדש / עריכה ---------- */
   var sheet = $('#sheet'), form = $('#sheet-form'), editing = null, qty = 1, canZero = false;

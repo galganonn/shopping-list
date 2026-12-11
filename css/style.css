@@ -520,3 +520,43 @@ output bdi.bump, .count.bump { display: inline-block; animation: tick .32s cubic
 .party i { position: absolute; left: 50%; top: 50%; width: 9px; height: 14px; border-radius: 2px; animation: confetti 1s cubic-bezier(.15, .7, .3, 1) forwards; }
 @keyframes confetti { 0% { transform: translate(-50%, -50%) scale(.6); opacity: 1; } 100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--r)); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .party { display: none; } }
+
+/* ---------- סיכום לפני הוספה ---------- */
+#review-body { padding: 10px 20px calc(20px + env(safe-area-inset-bottom)); display: grid; gap: 12px; max-height: 92vh; overflow-y: auto; }
+#review-title { font: 600 22px/1.3 var(--font); margin: 0; }
+.rv-heard { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
+.rv-again { color: var(--primary); font-weight: 500; font-size: 15px; min-height: 44px; padding: 0 6px; }
+.rv-h { margin: 6px 0 0; font-size: 14px; font-weight: 500; color: var(--muted); }
+.rv-list { list-style: none; margin: 0; padding: 0; border: 1.5px solid var(--line); border-radius: 18px; }
+.rv-row { display: grid; gap: 2px; padding: 8px 14px; }
+.rv-row + .rv-row { border-top: 1px solid var(--line); }
+.rv-check { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 17px; font-weight: 400; cursor: pointer; }
+.rv-check input { width: 24px; height: 24px; flex: none; accent-color: var(--primary); }
+.rv-name { flex: 1; min-width: 0; }
+.rv-name small { color: var(--muted); font-size: 14px; }
+.rv-q { background: var(--field); border-radius: 8px; padding: 2px 8px; font-size: 14px; font-weight: 500; }
+.rv-new { font-style: normal; font-size: 12px; background: var(--field); color: var(--primary); border-radius: 8px; padding: 2px 8px; }
+.rv-sub { color: var(--muted); font-size: 14px; padding-inline-start: 36px; }
+.is-in { padding-block: 10px; }
+.is-in .rv-name { font-size: 17px; }
+.is-in .rv-sub { padding-inline-start: 0; }
+.rv-cat { display: flex; align-items: center; gap: 8px; padding-inline-start: 36px; color: var(--muted); font-size: 14px; }
+.rv-cat select { min-height: 40px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--field); color: var(--ink); padding: 0 10px; font-size: 15px; font-family: inherit; }
+.rv-upd { justify-self: start; min-height: 44px; padding: 0 14px; border-radius: 12px; background: var(--field); color: var(--primary); font-weight: 500; font-size: 15px; margin-top: 2px; }
+.rv-done { color: var(--ok-ink, var(--muted)); font-size: 14px; }
+.rv-none { margin: 0; font-size: 17px; }
+.primary:disabled { opacity: .45; box-shadow: none; transform: none; }
+#review-title { font-size: 19px; }
+#review .sheet-actions { position: sticky; bottom: calc(-20px - env(safe-area-inset-bottom)); background: var(--card); padding: 10px 0 calc(20px + env(safe-area-inset-bottom)); margin-bottom: calc(-20px - env(safe-area-inset-bottom)); }
+
+.rv-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.rv-top .rv-check { flex: 1; min-width: 0; }
+.rv-top > .rv-name { min-height: 44px; display: flex; align-items: center; font-size: 17px; }
+.rv-step { direction: ltr; display: inline-flex; align-items: center; background: var(--field); border: 1.5px solid var(--line); border-radius: 14px; flex: none; }
+.rv-step button { width: 40px; height: 40px; display: grid; place-items: center; color: var(--primary); border-radius: 12px; }
+.rv-step .ico { width: 18px; height: 18px; }
+.rv-step output { min-width: 40px; text-align: center; font-size: 16px; font-weight: 500; padding: 0 2px; white-space: nowrap; }
+.rv-sub { padding-inline-start: 36px; }
+.rv-top > .rv-name + .rv-step { margin-inline-start: auto; }
+.rv-list > .rv-row > .rv-sub { padding-inline-start: 0; }
+.rv-unk { margin: 0; color: var(--muted); font-size: 14px; }
