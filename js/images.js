@@ -405,3 +405,47 @@ Object.assign(Basket.VIMG, {
 if (Basket.VIMG['שמנז']) Basket.VIMG['שמן זית'] = Basket.VIMG['שמנז'];
 
 Basket.VIMG['קינואה צבעונית'] = 'img/v/v401.webp';
+
+/* תיקוני תמונות לפי בקשה: אריזות מתאימות, תבלינים מאותה סדרה */
+Object.assign(Basket.VIMG, {
+"שיבולת שועל": "img/v/v500.webp",
+"חלב שוש": "img/v/v501.webp",
+"בשר לתבשיל": "img/v/v502.webp",
+"בורגול": "img/v/v503.webp",
+"בורגול דק": "img/v/v503.webp",
+"חמאה": "img/v/v504.webp",
+"מיקס קפואים": "img/v/v505.webp",
+"שעועית אדומה": "img/v/v506.webp",
+"תירס": "img/v/v507.webp",
+"עדשים ירוקות": "img/v/v508.webp",
+"עדשים כתומות": "img/v/v509.webp",
+"מש ירוק": "img/v/v510.webp",
+"פלפל שחור": "img/v/v511.webp",
+"פפריקה": "img/v/v512.webp",
+"כמון": "img/v/v513.webp",
+"כורכום": "img/v/v514.webp",
+"קינמון": "img/v/v515.webp",
+"בהרט": "img/v/v516.webp",
+"זעתר": "img/v/v517.webp",
+"אורגנו": "img/v/v518.webp",
+"טימין": "img/v/v519.webp",
+"שום גבישי": "img/v/v520.webp",
+"מלח לימון": "img/v/v521.webp",
+"אבקת קארי": "img/v/v522.webp",
+"חוואייג׳ למרק": "img/v/v523.webp",
+"אבקת ג׳ינג׳ר": "img/v/v524.webp",
+"ריבת חלב": "img/v/v525.webp",
+"פרכיות": "img/v/v526.webp",
+"מרשמלו": "img/v/v527.webp",
+"קפה טסטר": "img/v/v528.webp",
+"אקונומיקה": "img/v/v529.webp",
+"ספוגית הפלא": "img/v/v530.webp",
+"מטליות למטבח": "img/v/v531.webp",
+"סמרטוטי רצפה": "img/v/v532.webp",
+"סקוץ׳ אלומיניום": "img/v/v533.webp",
+"סקוטצים": "img/v/v534.webp",
+"שקיות אוכל": "img/v/v535.webp",
+"נייר סופג": "img/v/v536.webp",
+"נייר כסף": "img/v/v537.webp"
+});
+Basket.VIMG['חלב שוש'] = 'img/v/v590.webp';
