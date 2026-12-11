@@ -556,7 +556,6 @@
 
   /* ---------- סיכום לפני הוספה: מה שמענו, מה כבר בפנים, מה חדש ---------- */
   var review = $('#review'), rvBody = $('#review-body'), rv = null;
-  function catName(id) { var c = CATS.filter(function (x) { return x.id === id; })[0]; return c ? c.name : ''; }
   function openReview(text, heard) {
     var seen = {}, plan = [];
     parseText(text).forEach(function (p) {
@@ -573,7 +572,7 @@
     if (!review.open) review.showModal();
   }
   function qtyLabel(x) { var u = unitOf(x.item); return fmtQty(x.qty) + (u && u !== "יח'" ? ' ' + u : ''); }
-  function stepper(i, x) {
+  function rvStepper(i, x) {
     return '<div class="rv-step" role="group" aria-label="כמות ' + esc(x.item.name) + '">' +
       '<button type="button" data-step="-1" data-i="' + i + '" aria-label="פחות"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>' +
       '<output id="rv-q' + i + '">' + esc(qtyLabel(x)) + '</output>' +
@@ -593,9 +592,9 @@
     var adds = '', ins = '';
     P.forEach(function (x, i) {
       if (x.k === 'add') {
-        adds += '<li class="rv-row"><div class="rv-top"><label class="rv-check"><input type="checkbox" data-i="' + i + '"' + (x.on ? ' checked' : '') + '><span class="rv-name">' + esc(x.item.name) + '</span></label>' + stepper(i, x) + '</div><span class="rv-sub">' + esc(catName(x.item.cat)) + '</span></li>';
+        adds += '<li class="rv-row"><div class="rv-top"><label class="rv-check"><input type="checkbox" data-i="' + i + '"' + (x.on ? ' checked' : '') + '><span class="rv-name">' + esc(x.item.name) + '</span></label>' + rvStepper(i, x) + '</div><span class="rv-sub">' + esc(catName(x.item.cat)) + '</span></li>';
       } else if (x.k === 'in') {
-        ins += '<li class="rv-row"><div class="rv-top"><span class="rv-name">' + esc(x.item.name) + '</span>' + stepper(i, x) + '</div><span class="rv-sub">' + esc(catName(x.item.cat)) + ' · בעגלה עכשיו: ' + esc(fmtQty(x.item.qty)) + '</span></li>';
+        ins += '<li class="rv-row"><div class="rv-top"><span class="rv-name">' + esc(x.item.name) + '</span>' + rvStepper(i, x) + '</div><span class="rv-sub">' + esc(catName(x.item.cat)) + ' · בעגלה עכשיו: ' + esc(fmtQty(x.item.qty)) + '</span></li>';
       }
     });
     if (adds) h += '<h3 class="rv-h">יתווספו לעגלה</h3><ul class="rv-list">' + adds + '</ul>';
