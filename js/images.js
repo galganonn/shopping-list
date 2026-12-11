@@ -449,3 +449,29 @@ Object.assign(Basket.VIMG, {
 "נייר כסף": "img/v/v537.webp"
 });
 Basket.VIMG['חלב שוש'] = 'img/v/v590.webp';
+
+/* תיקוני תמונות, סבב נוסף */
+Object.assign(Basket.VIMG, {
+"חסה": "img/v/v600.webp",
+"מיקס ירוקים": "img/v/v601.webp",
+"תותים": "img/v/v602.webp",
+"תותים קפואים": "img/v/v603.webp",
+"פיתות": "img/v/v604.webp",
+"טופו": "img/v/v605.webp",
+"יוגורט": "img/v/v606.webp",
+"שמנת מתוקה": "img/v/v607.webp",
+"ברוקולי קפוא": "img/v/v608.webp",
+"כרובית קפואה": "img/v/v609.webp",
+"עיסת קקאו": "img/v/v610.webp",
+"שומשום": "img/v/v611.webp",
+"עוגיות רבע לשבע": "img/v/v612.webp",
+"אצטון": "img/v/v613.webp",
+"שזיפים": "img/v/v614.jpg",
+"קפה שקסי": "img/v/v615.webp",
+"סבון ידיים קשיח": "img/v/v616.jpg",
+"שמפו גלשוש": "img/v/v617.jpg",
+"חוט דנטלי מתי": "img/v/v618.jpg",
+"שיבולת שועל עבה": "img/v/v500.webp"
+});
+
+Object.assign(Basket.VIMG, {'פצפוצי אורז': 'img/v/v620.jpg', 'אנרגי כזה': 'img/v/v621.jpg'});

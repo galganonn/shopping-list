@@ -1,5 +1,5 @@
 /* מטמון בסיסי כדי שהאפליקציה תיפתח גם בסופר בלי קליטה */
-var CACHE = 'basket-v55';
+var CACHE = 'basket-v58';
 var FILES = ['./', 'index.html', 'css/style.css', 'js/data.js', 'js/images.js', 'js/config.js', 'js/store.js', 'js/sync.js', 'js/app.js', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', function (e) {
