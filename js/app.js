@@ -34,6 +34,21 @@
   function tile(id) {
     return '<span class="tile" data-t="' + (B.TONES[id] || 'g') + '">' + svg(B.ICONS[id] || B.ICONS.misc) + '</span>';
   }
+  var IMG = B.IMG || {};
+  function unitOf(it) { return it.unit || B.UNIT_NAME[it.name] || B.UNIT_CAT[it.cat] || "יח'"; }
+  function priceOf(it) {
+    if (it.price !== undefined && it.price !== null && it.price !== '') return Number(it.price);
+    var d = B.PRICE[it.name]; return d === undefined ? null : d;
+  }
+  function lineOf(it) { var p = priceOf(it); return p === null || isNaN(p) ? null : p * it.qty; }
+  function fmtMoney(n) { return '₪' + (Math.round(n * 10) / 10).toLocaleString('he-IL', { maximumFractionDigits: 1 }); }
+  function stepOf(unit) { return unit === 'ק"ג' ? 0.5 : 1; }
+  function fmtQty(n) { var w = Math.floor(n); return n - w ? (w ? w + '½' : '½') : String(w); }
+  function pic(it) {
+    var u = IMG[it.name];
+    return '<span class="pic">' + svg(B.ICONS[it.cat] || B.ICONS.misc) +
+      (u ? '<img src="' + u + '" alt="" loading="lazy" decoding="async">' : '') + '</span>';
+  }
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } }
 
@@ -41,6 +56,7 @@
     mode: lsGet('basket.mode') === 'catalog' ? 'catalog' : 'list',
     q: '',
     open: {},
+    cat: lsGet('basket.cat') || null,
     enter: true,
     cartPrev: null
   };
@@ -63,21 +79,25 @@
 
   /* ---------- שורות ---------- */
   function stepper(it) {
+    var unit = unitOf(it);
     return '<div class="qstep" role="group" aria-label="כמות של ' + esc(it.name) + '">' +
-      '<button type="button" data-act="qty-dec" data-id="' + it.id + '" aria-label="פחות"' + '>' + svg(P.minus) + '</button>' +
-      '<output aria-live="polite">' + it.qty + '</output>' +
+      '<button type="button" data-act="qty-dec" data-id="' + it.id + '" aria-label="פחות">' + svg(P.minus) + '</button>' +
+      '<output aria-live="polite"><bdi>' + fmtQty(it.qty) + ' ' + esc(unit) + '</bdi></output>' +
       '<button type="button" data-act="qty-inc" data-id="' + it.id + '" aria-label="יותר">' + svg(P.plus) + '</button>' +
     '</div>';
   }
   /* o: { act, checked, mark, cls, tag, chip, stepper } */
   function row(it, o) {
     var note = it.note ? '<span class="note">' + esc(it.note) + '</span>' : '';
+    var unit = unitOf(it), showQty = o.chip && (it.qty !== 1 || unit !== "יח'");
     return '<li class="row ' + (o.cls || '') + '">' +
       '<button type="button" class="row-main" role="checkbox" aria-checked="' + o.checked + '" data-act="' + o.act + '" data-id="' + it.id + '">' +
-        '<span class="mark">' + o.mark + '</span>' +
+        pic(it) +
         '<span class="txt"><span class="name">' + esc(it.name) + '</span>' + note +
           (o.tag ? '<span class="tag">' + esc(o.tag) + '</span>' : '') + '</span>' +
-        (o.chip && it.qty > 1 ? '<span class="qty"><bdi>×' + it.qty + '</bdi></span>' : '') +
+        (showQty ? '<span class="qty"><bdi>' + fmtQty(it.qty) + ' ' + esc(unit) + '</bdi></span>' : '') +
+        (o.chip && lineOf(it) !== null ? '<span class="price"><bdi>' + fmtMoney(lineOf(it)) + '</bdi></span>' : '') +
+        '<span class="mark">' + o.mark + '</span>' +
       '</button>' +
       (o.stepper ? stepper(it) : '') +
       '<button type="button" class="row-more" data-act="edit" data-id="' + it.id + '" aria-label="עריכת ' + esc(it.name) + '">' + svg(P.edit) + '</button>' +
@@ -127,7 +147,11 @@
     }
     var title = left ? 'נשארו לקנות <b>' + left + '</b>' : 'הכול בעגלה';
     var sub = cart ? cart + ' מתוך ' + total + ' כבר בעגלה' : total + (total === 1 ? ' מוצר ברשימה' : ' מוצרים ברשימה');
-    return '<section class="summary"><h2 class="sum-title">' + title + '</h2><p class="sum-sub">' + sub + '</p>' + bar + '</section>';
+    var sum = 0, noPrice = 0;
+    Store.items().forEach(function (i) { if (i.state === 'have') return; var l = lineOf(i); if (l === null) noPrice++; else sum += l; });
+    var money = (sum || !noPrice) ? '<p class="sum-money">סה"כ משוער <b>' + fmtMoney(sum) + '</b>' +
+      (noPrice ? '<span> · ללא מחיר: ' + noPrice + (noPrice === 1 ? ' מוצר' : ' מוצרים') + '</span>' : '') + '</p>' : '';
+    return '<section class="summary"><h2 class="sum-title">' + title + '</h2><p class="sum-sub">' + sub + '</p>' + money + bar + '</section>';
   }
 
   var SYNC_LBL = { local: 'לא משותף עדיין', connecting: 'מתחבר…', online: 'מחוברים', offline: 'אין חיבור כרגע' };
@@ -139,21 +163,17 @@
   }
 
   function catalogView(items) {
-    var html = '';
-    CATS.forEach(function (c) {
-      var list = items.filter(function (i) { return i.cat === c.id; });
-      if (!list.length) return;
-      var need = list.filter(function (i) { return i.state !== 'have'; }).length;
-      var open = !!ui.open[c.id];
-      html += '<section class="card cat">' +
-        '<h2><button type="button" class="cat-head" data-act="head" data-cat="' + c.id + '" aria-expanded="' + open + '">' +
-          tile(c.id) + '<span class="cat-name">' + esc(c.name) + '</span>' +
-          (need ? '<span class="badge">' + (need === 1 ? '1 חסר' : need + ' חסרים') + '</span>' : '') +
-          svg(P.chev, 'chev') +
-        '</button></h2>' +
-        (open ? '<ul class="items">' + list.map(function (i) { return rowCatalog(i); }).join('') + '</ul>' : '') +
-      '</section>';
-    });
+    var cats = CATS.filter(function (c) { return items.some(function (i) { return i.cat === c.id; }); });
+    if (!cats.length) return syncRow();
+    var cur = cats.filter(function (c) { return c.id === ui.cat; })[0] || cats[0];
+    ui.cat = cur.id;
+    var html = '<div class="chips" role="group" aria-label="קטגוריות">' + cats.map(function (c) {
+      var n = items.filter(function (i) { return i.cat === c.id && i.state !== 'have'; }).length;
+      return '<button type="button" class="chip" data-act="chip" data-cat="' + c.id + '" aria-pressed="' + (c.id === cur.id) + '">' +
+        esc(c.name) + (n ? '<span class="badge">' + n + '</span>' : '') + '</button>';
+    }).join('') + '</div>';
+    var list = items.filter(function (i) { return i.cat === cur.id; });
+    html += '<section class="card"><ul class="items">' + list.map(function (i) { return rowCatalog(i); }).join('') + '</ul></section>';
     return html + syncRow();
   }
 
@@ -215,7 +235,7 @@
   function pinSearch() {
     var top = $('#top'), form = $('#search-form');
     var pt = parseFloat(getComputedStyle(top).paddingTop) || 14;   /* כולל אזור בטוח של האייפון */
-    var visible = (pt - 2) + form.offsetHeight + 30;               /* מה שנשאר גלוי כשהכותרת נעוצה */
+    var visible = (pt - 2) + form.offsetHeight + 12;               /* מה שנשאר גלוי כשהכותרת נעוצה */
     top.style.top = -Math.max(0, top.offsetHeight - visible) + 'px';
   }
 
@@ -253,15 +273,19 @@
       buzz(); render(id, 'cart');
     } else if (act === 'qty-inc' || act === 'qty-dec') {
       it = Store.find(id); if (!it) return;
-      if (act === 'qty-dec' && it.qty <= 1) {
+      var stp = stepOf(unitOf(it));
+      if (act === 'qty-dec' && it.qty <= stp) {
         var snapQ = Store.snapshot();
         Store.update(id, { state: 'have', qty: 1 }); buzz(); render();
         toast('"' + it.name + '" הוסר מהעגלה', function () { Store.restore(snapQ); });
         return;
       }
-      var next = Math.max(1, Math.min(99, it.qty + (act === 'qty-inc' ? 1 : -1)));
+      var next = Math.max(stp, Math.min(99, it.qty + (act === 'qty-inc' ? stp : -stp)));
       if (next !== it.qty) { Store.update(id, { qty: next }); buzz(); }
       render(id, act);
+    } else if (act === 'chip') {
+      ui.cat = btn.dataset.cat; lsSet('basket.cat', ui.cat);
+      render(); var chip = $('[data-cat="' + ui.cat + '"]'); if (chip) { chip.focus({ preventScroll: true }); chip.scrollIntoView({ inline: 'center', block: 'nearest' }); }
     } else if (act === 'open-sync') {
       openSync();
     } else if (act === 'edit') {
@@ -414,9 +438,11 @@
   var sel = $('#f-cat');
   sel.innerHTML = CATS.map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; }).join('');
 
-  function setQty(n) { qty = Math.max(canZero ? 0 : 1, Math.min(99, n)); $('#qty-out').textContent = qty; }
-  $('#qty-minus').addEventListener('click', function () { setQty(qty - 1); });
-  $('#qty-plus').addEventListener('click', function () { setQty(qty + 1); });
+  function curStep() { return stepOf($('#f-unit').value); }
+  function setQty(n) { qty = Math.max(canZero ? 0 : curStep(), Math.min(99, n)); $('#qty-out').textContent = fmtQty(qty); }
+  $('#qty-minus').addEventListener('click', function () { setQty(qty - curStep()); });
+  $('#qty-plus').addEventListener('click', function () { setQty(qty + curStep()); });
+  $('#f-unit').addEventListener('change', function () { setQty(qty); });
 
   function openSheet(it) {
     editing = it && it.id ? it : null;
@@ -425,6 +451,9 @@
     $('#f-name').value = it.name || '';
     $('#f-note').value = it.note || '';
     sel.value = it.cat || lsGet('basket.lastCat') || 'misc';
+    var pr = $('#f-price'); pr.value = (it.id && it.price !== undefined && it.price !== null && it.price !== '') ? it.price : '';
+    var dp = B.PRICE[it.name]; pr.placeholder = dp !== undefined ? 'משוער ' + dp : 'לא ידוע';
+    $('#f-unit').value = it.id ? unitOf(it) : (B.UNIT_NAME[it.name] || B.UNIT_CAT[sel.value] || "יח'");
     setQty(it.qty || 1);
     $('#sheet-save').textContent = editing ? 'שמירה' : 'הוספה לרשימה';
     $('#sheet-unlist').hidden = !(editing && editing.state !== 'have');
@@ -440,25 +469,25 @@
     e.preventDefault();
     var name = $('#f-name').value.trim(), note = $('#f-note').value.trim();
     if (!name) return;
-    var cat = sel.value;
+    var cat = sel.value, unit = $('#f-unit').value, priceRaw = $('#f-price').value.trim(), price = priceRaw === '' || isNaN(Number(priceRaw)) ? '' : Number(priceRaw);
     lsSet('basket.lastCat', cat);
     if (editing) {
       if (qty === 0) {
         var snapE = Store.snapshot();
-        Store.update(editing.id, { name: name, note: note, cat: cat, state: 'have', qty: 1 });
+        Store.update(editing.id, { name: name, note: note, cat: cat, unit: unit, price: price, state: 'have', qty: 1 });
         sheet.close(); render();
         toast('"' + name + '" הוסר מהעגלה', function () { Store.restore(snapE); });
       } else {
-        Store.update(editing.id, { name: name, note: note, cat: cat, qty: qty });
+        Store.update(editing.id, { name: name, note: note, cat: cat, unit: unit, price: price, qty: qty });
         sheet.close(); render(editing.id);
       }
     } else {
       var dup = Store.items().filter(function (i) { return norm(i.name) === norm(name); })[0];
       if (dup) {
-        Store.update(dup.id, { state: dup.state === 'have' ? 'need' : dup.state, qty: qty });
+        Store.update(dup.id, { state: dup.state === 'have' ? 'need' : dup.state, qty: qty, unit: unit });
         toast('"' + dup.name + '" כבר ברשימת המוצרים, סימנתי כחסר');
       } else {
-        Store.add({ name: name, note: note, cat: cat, qty: qty, state: 'need' });
+        Store.add({ name: name, note: note, cat: cat, unit: unit, price: price, qty: qty, state: 'need' });
         toast('"' + name + '" נוסף ל' + catName(cat));
       }
       sheet.close(); clearSearch(true);
@@ -565,6 +594,9 @@
   }
 
   /* ---------- אתחול ---------- */
+  document.addEventListener('error', function (e) {
+    var t = e.target; if (t && t.tagName === 'IMG' && t.closest('.pic')) t.remove();
+  }, true);
   window.addEventListener('resize', pinSearch);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(pinSearch);
   render();
