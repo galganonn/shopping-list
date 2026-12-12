@@ -435,7 +435,8 @@ body::before { display: none; }
 .cat-name { font: 600 17px/1.2 var(--font); }
 .card.cat > .items { background: var(--card); border: 1.5px solid var(--line); border-radius: 18px; padding: 4px 6px; border-top-width: 1.5px; }
 
-.chips { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px 14px; padding: 2px 16px; scrollbar-width: none; }
+.chips { display: flex; gap: 8px; overflow-x: auto; margin: -4px -16px 6px; padding: 6px 16px 8px; scrollbar-width: none; position: sticky; top: var(--pin, 78px); z-index: 5; background: var(--bg); }
+.items .row { scroll-margin-top: calc(var(--pin, 78px) + 64px); }
 .chips::-webkit-scrollbar { display: none; }
 .chip {
   flex: none; min-height: 44px; padding: 0 16px; border-radius: 999px; background: var(--card); border: 1.5px solid var(--line);

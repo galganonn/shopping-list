@@ -239,12 +239,14 @@
     });
 
     var main = $('#main');
+    var oldChips = main.querySelector('.chips'), chipsX = oldChips ? oldChips.scrollLeft : null;
     main.classList.toggle('enter', !!ui.enter); ui.enter = false;
     if (ui.q.trim()) main.innerHTML = searchView();
     else main.innerHTML = ui.mode === 'catalog' ? catalogView(items) : listView(items);
 
     $('#finish').hidden = !(ui.mode === 'list' && cart > 0 && !ui.q.trim());
     pinSearch();
+    keepChips(chipsX);
 
     if (focusId) {
       var el = main.querySelector('[data-id="' + focusId + '"]' + (focusAct ? '[data-act="' + focusAct + '"]' : '[data-act]'));
@@ -278,12 +280,22 @@
     }
   }
 
+  /* שורת הקטגוריות נבנית מחדש בכל עדכון: שומרים את מקום הגלילה, והקטגוריה הנבחרת תמיד נראית */
+  function keepChips(x) {
+    var box = $('#main').querySelector('.chips'); if (!box) return;
+    if (x !== null) box.scrollLeft = x;
+    var on = box.querySelector('[aria-pressed="true"]'); if (!on) return;
+    var b = box.getBoundingClientRect(), c = on.getBoundingClientRect();
+    if (c.left < b.left || c.right > b.right) box.scrollLeft += (c.left + c.width / 2) - (b.left + b.width / 2);
+  }
+
   /* הכותרת גוללת החוצה, ורק שורת החיפוש נשארת נעוצה למעלה */
   function pinSearch() {
     var top = $('#top'), form = $('#search-form');
     var pt = parseFloat(getComputedStyle(top).paddingTop) || 14;   /* כולל אזור בטוח של האייפון */
     var visible = (pt - 2) + form.offsetHeight + 12;               /* מה שנשאר גלוי כשהכותרת נעוצה */
     top.style.top = -Math.max(0, top.offsetHeight - visible) + 'px';
+    document.documentElement.style.setProperty('--pin', Math.min(visible, top.offsetHeight) + 'px');
   }
 
   /* ---------- פעולות ---------- */
@@ -368,7 +380,11 @@
       render(id, act);
     } else if (act === 'chip') {
       ui.cat = btn.dataset.cat; lsSet('basket.cat', ui.cat);
-      render(); var chip = $('[data-cat="' + ui.cat + '"]'); if (chip) { chip.focus({ preventScroll: true }); chip.scrollIntoView({ inline: 'center', block: 'nearest' }); }
+      render();
+      var chip = $('.chip[data-cat="' + ui.cat + '"]'); if (chip) chip.focus({ preventScroll: true });
+      /* אם כבר גללנו למטה, הקטגוריה החדשה מתחילה מהמוצר הראשון */
+      var y = $('#main').offsetTop - parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pin'));
+      if (window.scrollY > y) window.scrollTo(0, Math.max(0, y));
     } else if (act === 'open-sync') {
       openSync();
     } else if (act === 'sg-add') {
